@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 export interface CacheOptions {
@@ -19,7 +20,7 @@ export const DEFAULT_CACHE_TTL = 60 * 60 * 1000;
 export const DEFAULT_CACHE_DIR = join(process.cwd(), "node_modules", ".cache", "astro-pkg-stats");
 
 function cacheFilePath(dir: string, key: string): string {
-  const safeKey = key.replace(/[^a-z0-9_-]/gi, "_").slice(0, 200);
+  const safeKey = createHash("sha256").update(key).digest("hex");
   return join(dir, `${safeKey}.json`);
 }
 
@@ -32,7 +33,8 @@ export function readCache<T>(key: string, options: CacheOptions = {}): T | null 
   if (!existsSync(file)) return null;
   try {
     const entry = JSON.parse(readFileSync(file, "utf-8")) as CacheEntry<T>;
-    if (Date.now() - entry.timestamp > ttl) return null;
+    const age = Date.now() - entry?.timestamp;
+    if (!Number.isFinite(entry?.timestamp) || age < 0 || age >= ttl || !("data" in entry)) return null;
     return entry.data;
   } catch {
     return null;

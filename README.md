@@ -223,3 +223,7 @@ account(s).
 ## License
 
 MIT
+
+## Development checks
+
+Run `npm test` with Node 22.6 or newer for the cache and mocked registry API tests, and `npm run typecheck` for TypeScript and Astro diagnostics. CI runs both checks on Node 22, 24, and 26.
