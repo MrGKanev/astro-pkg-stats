@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact package version to publish
+        required: true
+        type: string
 
 permissions:
   id-token: write
@@ -23,10 +29,13 @@ jobs:
 
       - run: npm ci
 
+      - name: Verify release version
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+        run: node --input-type=module -e "import p from './package.json' with {type:'json'}; if (process.env.RELEASE_VERSION.replace(/^v/, '') !== p.version) process.exit(1)"
+
       - run: npm test
 
       - run: npm run typecheck
 
       - run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
