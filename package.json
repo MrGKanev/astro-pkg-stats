@@ -1,6 +1,6 @@
 {
   "name": "astro-pkg-stats",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Astro component and helpers that show npm and Packagist (Composer/Laravel) download statistics for your packages.",
   "type": "module",
   "author": "Gabriel Kanev",
@@ -50,5 +50,8 @@
     "typecheck": "astro check",
     "cache:clear": "node bin/cli.mjs clear",
     "test": "node --experimental-strip-types --test test/*.test.mjs"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
